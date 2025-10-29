@@ -8,7 +8,15 @@ export default function Home() {
             森 楽人 / Gakuto Mori
           </h1>
           <p className="text-gray-600 mb-4">
-            神戸大学 工学部 情報知能工学科 4年 / CINAPS研究室
+            神戸大学 工学部 情報知能工学科 4年 /{' '}
+            <a
+              href="https://cinapslab.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:text-blue-800 transition-colors"
+            >
+              CINAPS研究室
+            </a>
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <a
