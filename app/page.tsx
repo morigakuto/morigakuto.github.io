@@ -1,15 +1,15 @@
 import Image from 'next/image';
 
 // 型定義
-type Experience = {
-  title: string;
-  company: string;
-  period: string;
-  description: {
-    subtitle: string;
-    details: string;
-  }[];
-};
+// type Experience = {
+//   title: string;
+//   company: string;
+//   period: string;
+//   description: {
+//     subtitle: string;
+//     details: string;
+//   }[];
+// };
 
 type Education = {
   degree: string;
@@ -19,54 +19,54 @@ type Education = {
   status?: string;
 };
 
-type Research = {
-  title: string;
-  description: string;
-};
+// type Research = {
+//   title: string;
+//   description: string;
+// };
 
-type Project = {
-  title: string;
-  period: string;
-  description: string;
-  tech?: string[];
-  link?: string;
-};
+// type Project = {
+//   title: string;
+//   period: string;
+//   description: string;
+//   tech?: string[];
+//   link?: string;
+// };
 
-type Skills = {
-  languages: string[];
-  frameworks: string[];
-  tools: string[];
-  databases: string[];
-};
+// type Skills = {
+//   languages: string[];
+//   frameworks: string[];
+//   tools: string[];
+//   databases: string[];
+// };
 
-type Achievement = {
-  title: string;
-  organization: string;
-  period: string;
-  description: string;
-  link?: string;
-};
+// type Achievement = {
+//   title: string;
+//   organization: string;
+//   period: string;
+//   description: string;
+//   link?: string;
+// };
 
 export default function Home() {
   // 時系列データ構造（新しいものが上に来るように）
-  const experiences: Experience[] = [
-    {
-      title: 'Software Engineering Intern',
-      company: 'Baseconnect',
-      period: '2023 - Present',
-      description: [
-        {
-          subtitle: 'Data & Infrastructure',
-          details: 'Built data pipelines using Embulk to BigQuery, created visualizations in Looker Studio, and deployed Docker containers to AWS using ECS and Terraform.'
-        },
-        {
-          subtitle: 'Full-Stack Development',
-          details: 'Developed web services with Ruby on Rails backend and TypeScript-based frontend using Next.js and Remix frameworks.'
-        }
-      ]
-    }
-    // ここに新しい経験を追加できる
-  ];
+  // const experiences: Experience[] = [
+  //   {
+  //     title: 'Software Engineering Intern',
+  //     company: 'Baseconnect',
+  //     period: '2023 - Present',
+  //     description: [
+  //       {
+  //         subtitle: 'Data & Infrastructure',
+  //         details: 'Built data pipelines using Embulk to BigQuery, created visualizations in Looker Studio, and deployed Docker containers to AWS using ECS and Terraform.'
+  //       },
+  //       {
+  //         subtitle: 'Full-Stack Development',
+  //         details: 'Developed web services with Ruby on Rails backend and TypeScript-based frontend using Next.js and Remix frameworks.'
+  //       }
+  //     ]
+  //   }
+  //   // ここに新しい経験を追加できる
+  // ];
 
   const education: Education[] = [
     {
@@ -86,57 +86,57 @@ export default function Home() {
     // ここに新しい学歴を追加できる
   ];
 
-  const research: Research[] = [
-    {
-      title: 'CINAPS Lab Research',
-      description: 'Joined CINAPS Lab in April 2024. Currently focusing on Vision-Language-Action (VLA) models and their applications in robotics, working on integrating advanced perception frameworks for practical robotic systems.'
-    },
-    {
-      title: 'Probabilistic Robotics Study',
-      description: 'Comprehensive study of probabilistic robotics fundamentals using "詳解 確率ロボティクス" (Probabilistic Robotics in Practice). Implementing core algorithms including localization, mapping, and SLAM in Python.'
-    },
-    {
-      title: 'UCSD ECE276A/B - Sensing and Estimation in Robotics',
-      description: 'Self-study of graduate-level robotics courses from UC San Diego (since June 2024). Completed assignments covering particle filters, visual-inertial SLAM, motion planning, and simultaneous localization and mapping. Implementation available on GitHub.'
-    }
-    // ここに新しい研究を追加できる
-  ];
+  // const research: Research[] = [
+  //   {
+  //     title: 'CINAPS Lab Research',
+  //     description: 'Joined CINAPS Lab in April 2024. Currently focusing on Vision-Language-Action (VLA) models and their applications in robotics, working on integrating advanced perception frameworks for practical robotic systems.'
+  //   },
+  //   {
+  //     title: 'Probabilistic Robotics Study',
+  //     description: 'Comprehensive study of probabilistic robotics fundamentals using "詳解 確率ロボティクス" (Probabilistic Robotics in Practice). Implementing core algorithms including localization, mapping, and SLAM in Python.'
+  //   },
+  //   {
+  //     title: 'UCSD ECE276A/B - Sensing and Estimation in Robotics',
+  //     description: 'Self-study of graduate-level robotics courses from UC San Diego (since June 2024). Completed assignments covering particle filters, visual-inertial SLAM, motion planning, and simultaneous localization and mapping. Implementation available on GitHub.'
+  //   }
+  //   // ここに新しい研究を追加できる
+  // ];
 
-  const projects: Project[] = [
-    {
-      title: 'ECE276A - Sensing & Estimation in Robotics',
-      period: '2024',
-      description: 'Implementation of particle filters, visual-inertial odometry, and SLAM algorithms from UC San Diego graduate course.',
-      tech: ['Python', 'NumPy', 'OpenCV', 'ROS'],
-      link: 'https://github.com/morigakuto/ECE276A'
-    },
-    {
-      title: 'ECE276B - Planning & Learning in Robotics',
-      period: '2024',
-      description: 'Advanced robotics algorithms including motion planning, reinforcement learning, and model predictive control.',
-      tech: ['Python', 'PyTorch', 'Gymnasium', 'MuJoCo'],
-      link: 'https://github.com/morigakuto/ECE276B'
-    }
-    // ここに個人プロジェクトを追加できる
-  ];
+  // const projects: Project[] = [
+  //   {
+  //     title: 'ECE276A - Sensing & Estimation in Robotics',
+  //     period: '2024',
+  //     description: 'Implementation of particle filters, visual-inertial odometry, and SLAM algorithms from UC San Diego graduate course.',
+  //     tech: ['Python', 'NumPy', 'OpenCV', 'ROS'],
+  //     link: 'https://github.com/morigakuto/ECE276A'
+  //   },
+  //   {
+  //     title: 'ECE276B - Planning & Learning in Robotics',
+  //     period: '2024',
+  //     description: 'Advanced robotics algorithms including motion planning, reinforcement learning, and model predictive control.',
+  //     tech: ['Python', 'PyTorch', 'Gymnasium', 'MuJoCo'],
+  //     link: 'https://github.com/morigakuto/ECE276B'
+  //   }
+  //   // ここに個人プロジェクトを追加できる
+  // ];
 
-  const achievements: Achievement[] = [
-    {
-      title: '3rd Place - Japan Preliminary Round',
-      organization: 'JAXA Kibo Robot Programming Challenge (Kibo-RPC)',
-      period: '2024',
-      description: 'Team member of "Hyperion". Developed autonomous navigation and control algorithms for the Astrobee robot on the International Space Station.',
-      link: 'https://humans-in-space.jaxa.jp/biz-lab/news/detail/004818.html'
-    }
-    // ここに新しい成果を追加できる
-  ];
+  // const achievements: Achievement[] = [
+  //   {
+  //     title: '3rd Place - Japan Preliminary Round',
+  //     organization: 'JAXA Kibo Robot Programming Challenge (Kibo-RPC)',
+  //     period: '2024',
+  //     description: 'Team member of "Hyperion". Developed autonomous navigation and control algorithms for the Astrobee robot on the International Space Station.',
+  //     link: 'https://humans-in-space.jaxa.jp/biz-lab/news/detail/004818.html'
+  //   }
+  //   // ここに新しい成果を追加できる
+  // ];
 
-  const skills: Skills = {
-    languages: ['Python', 'TypeScript', 'Ruby', 'Java', 'C++'],
-    frameworks: ['React', 'Next.js', 'Remix', 'Ruby on Rails', 'ROS'],
-    tools: ['Docker', 'AWS', 'Terraform', 'Git', 'BigQuery'],
-    databases: ['PostgreSQL', 'MySQL', 'Redis']
-  };
+  // const skills: Skills = {
+  //   languages: ['Python', 'TypeScript', 'Ruby', 'Java', 'C++'],
+  //   frameworks: ['React', 'Next.js', 'Remix', 'Ruby on Rails', 'ROS'],
+  //   tools: ['Docker', 'AWS', 'Terraform', 'Git', 'BigQuery'],
+  //   databases: ['PostgreSQL', 'MySQL', 'Redis']
+  // };
 
   return (
     <div className="min-h-screen bg-[#063559] text-[#63ff88] font-sans">
@@ -247,12 +247,11 @@ export default function Home() {
             </section>
 
             {/* Experience Section */}
-            <section id="experience" className="scroll-mt-20">
+            {/* <section id="experience" className="scroll-mt-20">
               <h2 className="text-2xl font-semibold mb-8 text-[#63ff88]">Experience</h2>
               <div className="space-y-8">
                 {experiences.map((exp, index) => (
                   <article key={index} className="relative">
-                    {/* Timeline dot */}
                     <div className="absolute left-0 w-3 h-3 bg-[#63ff88]/30 rounded-full -translate-x-[5px] mt-2"></div>
                     <div className="pl-8">
                       <div className="flex items-start justify-between mb-3">
@@ -274,10 +273,10 @@ export default function Home() {
                   </article>
                 ))}
               </div>
-            </section>
+            </section> */}
 
             {/* Research Section */}
-            <section id="research" className="scroll-mt-20">
+            {/* <section id="research" className="scroll-mt-20">
               <h2 className="text-2xl font-semibold mb-8 text-[#63ff88]">Research</h2>
               <div className="space-y-6">
                 {research.map((item, index) => (
@@ -289,10 +288,10 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            </section>
+            </section> */}
 
             {/* Achievements Section */}
-            <section id="achievements" className="scroll-mt-20">
+            {/* <section id="achievements" className="scroll-mt-20">
               <h2 className="text-2xl font-semibold mb-8 text-[#63ff88]">Achievements</h2>
               <div className="space-y-6">
                 {achievements.map((achievement, index) => (
@@ -321,10 +320,10 @@ export default function Home() {
                   </article>
                 ))}
               </div>
-            </section>
+            </section> */}
 
             {/* Projects Section (個人プロジェクト用) */}
-            {projects.length > 0 && (
+            {/* {projects.length > 0 && (
               <section id="projects" className="scroll-mt-20">
                 <h2 className="text-2xl font-semibold mb-6 text-[#63ff88]">Projects</h2>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -353,10 +352,10 @@ export default function Home() {
                   ))}
                 </div>
               </section>
-            )}
+            )} */}
 
             {/* Skills Section */}
-            <section id="skills" className="scroll-mt-20">
+            {/* <section id="skills" className="scroll-mt-20">
               <h2 className="text-2xl font-semibold mb-8 text-[#63ff88]">Skills</h2>
               <div className="space-y-6">
                 <div>
@@ -400,7 +399,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </section>
+            </section> */}
 
             {/* Contact Section */}
             <section id="contact" className="scroll-mt-20">
