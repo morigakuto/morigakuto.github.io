@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gakuto Mori",
-  description: "Gakuto Mori - M1 at Kobe University. Robot learning, autonomous driving and embodied AI.",
+  title: "森 楽人 | Gakuto Mori",
+  description: "神戸大学大学院 修士1年。ロボット学習・自動運転・Embodied AI。",
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="ja">
       <GoogleAnalytics />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
