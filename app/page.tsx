@@ -97,7 +97,7 @@ const projects: Entry[] = [
 const experience: Entry[] = [
   {
     title: 'Student intern, humanoid robotics',
-    meta: 'Robotics startup',
+    meta: 'TRON K.K.',
     period: '2026.3 –',
     summary:
       'Reinforcement learning for the Unitree G1 (whole-body motion tracking from video, locomotion; PPO, Isaac Lab, MuJoCo sim-to-sim) and imitation learning (teleoperated SO-ARM data collection and on-robot inference; ACT).',
