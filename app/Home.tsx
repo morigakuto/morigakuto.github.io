@@ -28,7 +28,7 @@ function MediaBox({ media }: { media: Media }) {
   );
 }
 
-function EntryRow({ e }: { e: Entry }) {
+function EntryRow({ e, lang }: { e: Entry; lang: Content['lang'] }) {
   return (
     <article className="flex flex-col gap-4 sm:flex-row sm:gap-6">
       {e.media && (
@@ -37,15 +37,23 @@ function EntryRow({ e }: { e: Entry }) {
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <h3 className="font-semibold text-neutral-900">{e.title}</h3>
+        <h3 className="font-semibold text-neutral-900">
+          {e.href ? (
+            <a href={e.href} target="_blank" rel="noopener noreferrer" className="!text-neutral-900 hover:!text-[var(--accent)]">
+              {e.title}
+            </a>
+          ) : (
+            e.title
+          )}
+        </h3>
         <p className="mt-0.5 text-sm text-neutral-500">
-          <span className="italic">{e.meta}</span> · {e.period}
+          <span className={lang === 'en' ? 'italic' : ''}>{e.meta}</span> · {e.period}
         </p>
         <p className="mt-2 text-neutral-700">{e.summary}</p>
         {e.details && (
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.94rem] text-neutral-600">
-            {e.details.map((d) => (
-              <li key={d}>{d}</li>
+            {e.details.map((d, i) => (
+              <li key={i}>{d}</li>
             ))}
           </ul>
         )}
@@ -83,11 +91,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Entries({ entries }: { entries: Entry[] }) {
+function Entries({ entries, lang }: { entries: Entry[]; lang: Content['lang'] }) {
   return (
     <div className="space-y-10">
       {entries.map((e) => (
-        <EntryRow key={e.title} e={e} />
+        <EntryRow key={e.title} e={e} lang={lang} />
       ))}
     </div>
   );
@@ -149,15 +157,15 @@ export default function Home({ c }: { c: Content }) {
       </Section>
 
       <Section title={c.headings.research}>
-        <Entries entries={c.research} />
+        <Entries entries={c.research} lang={c.lang} />
       </Section>
 
       <Section title={c.headings.projects}>
-        <Entries entries={c.projects} />
+        <Entries entries={c.projects} lang={c.lang} />
       </Section>
 
       <Section title={c.headings.experience}>
-        <Entries entries={c.experience} />
+        <Entries entries={c.experience} lang={c.lang} />
       </Section>
 
       <Section title={c.headings.honors}>
