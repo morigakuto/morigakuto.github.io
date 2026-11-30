@@ -1,30 +1,33 @@
 import type { ReactNode } from 'react';
 
-export type Media = { video: string; poster: string; hover?: string; alt: string };
+export type Lang = 'ja' | 'en';
 
-export type Entry = {
+export type Section = { heading: string; body: ReactNode[] };
+
+export type Project = {
+  slug: string;
   title: string;
-  href?: string;
-  meta: ReactNode;
+  oneLine: string;
   period: string;
-  summary: ReactNode;
-  details?: ReactNode[];
-  tags?: string[];
+  context: ReactNode; // event / organisation, shown under the title
+  tags: string[];
+  thumb?: { video?: string; image?: string; label: string };
+  video?: { src: string; poster?: string; hover?: string; caption: string };
+  sections: Section[];
   links?: { label: string; href?: string }[];
-  media?: Media;
+  external?: string; // card links straight here instead of a detail page
 };
 
 export type Content = {
-  lang: 'ja' | 'en';
+  lang: Lang;
+  root: string; // '' for ja, '/en' for en
   switchLabel: string;
-  switchHref: string;
   name: string;
+  subName?: string;
   bio: ReactNode[];
-  headings: Record<'news' | 'research' | 'projects' | 'experience' | 'honors' | 'education' | 'skills', string>;
-  news: [string, ReactNode][];
-  research: Entry[];
-  projects: Entry[];
-  experience: Entry[];
+  ui: { projects: string; research: string; honors: string; education: string; skills: string; back: string };
+  projects: Project[];
+  research: { title: string; overview: string };
   honors: [string, ReactNode][];
   education: [string, string, string][];
   skills: [string, string][];
@@ -44,168 +47,190 @@ const url = {
   tron: 'https://tron.tokyo/',
   jsae: 'https://www.jsae.or.jp/jaaic/index/',
   gt7: 'https://doi.org/10.1109/LRA.2025.3560873',
-  elegnt: 'https://arxiv.org/abs/2501.12493',
   geniac: 'https://geniac-prize.nedo.go.jp/theme2/',
   kiboRpc: 'https://humans-in-space.jaxa.jp/biz-lab/kuoa/kibo-rpc/',
   kibo6Prelim: 'https://humans-in-space.jaxa.jp/biz-lab/news/detail/004818.html',
-  kibunRepo: 'https://github.com/morigakuto/kibun-arm',
+  ece276a: 'https://github.com/morigakuto/ECE276A',
+  ece276b: 'https://github.com/morigakuto/ECE276B',
 };
 
-const awsimMedia: Media = {
-  video: '/img/awsim.mp4',
-  poster: '/img/awsim.jpg',
-  hover: '/img/awsim_pairs.png',
-  alt: 'Onboard camera of the learned policy driving in AWSIM',
-};
+const awsimVideo = { src: '/img/awsim.mp4', poster: '/img/awsim.jpg', hover: '/img/awsim_pairs.png' };
 
 const tags = {
-  awsim: ['PyTorch', 'QR-SAC', 'ROS 2', 'AWSIM', 'nvdiffrast', 'gsplat'],
-  kibun: ['SO-101', 'LeRobot', 'ACT', 'SmolVLA'],
-  fovea: ['event camera', 'active perception'],
-  geniac: ['BEHAVIOR', 'Isaac Sim', 'LIBERO', 'Robosuite'],
+  tron: ['Unitree G1', 'Isaac Lab', 'MuJoCo', 'PPO', 'SO-ARM', 'ACT', 'LeRobot'],
+  awsim: ['PyTorch', 'SAC', 'AWSIM', 'ROS 2', '3D Gaussian Splatting'],
   kibo: ['ROS', 'Gazebo', 'Docker'],
-  intern: ['Isaac Lab', 'MuJoCo', 'PPO', 'ACT', 'LeRobot'],
+  geniac: ['BEHAVIOR', 'Isaac Sim', 'LIBERO', 'Robosuite'],
+  fovea: ['event camera', 'active perception'],
+  ece: ['Python', 'SLAM', 'motion planning', 'RL'],
 };
 
 export const ja: Content = {
   lang: 'ja',
+  root: '',
   switchLabel: 'English',
-  switchHref: '/en',
   name: '森 楽人',
+  subName: 'Gakuto Mori',
   bio: [
     <>
-      神戸大学大学院 システム情報学研究科 修士1年（{ext(url.labJa, 'CINAPS')}）。
-      研究では、視覚言語モデルによる物体認識の不確かさを考慮した Vision-Language Navigation に取り組んでいます。
-    </>,
-    <>
-      研究のほかに、{ext(url.tron, 'トロン株式会社')}でヒューマノイドの強化学習と模倣学習に携わり、自動運転AIチャレンジ、GENIAC-PRIZE、「きぼう」ロボットプログラミング競技会にも参加しています。
+      神戸大学大学院 システム情報学研究科 修士1年（{ext(url.labJa, 'CINAPS')}）。研究テーマは「視覚言語モデルによる物体認識の不確かさを考慮した
+      Vision-Language Navigation」です。{ext(url.tron, 'トロン株式会社')}でインターンをしています。
     </>,
   ],
-  headings: {
-    news: '近況',
-    research: '研究',
-    projects: 'プロジェクト',
-    experience: 'インターン',
-    honors: '受賞',
-    education: '学歴',
-    skills: 'スキル',
-  },
-  news: [
-    ['2026.11', 'GENIAC-PRIZE 2026 テーマ2の必須課題予選にチームで参加しています。'],
-    ['2026.11', '自動運転AIチャレンジ2026向けに作った、カメラだけで走るレーシングカートAIの開発を区切りました（複数台走行が安全な水準に届かず、提出は見送り）。'],
-    ['2026.10', '第7回「きぼう」ロボットプログラミング競技会に参加しています。'],
-    ['2026.08', 'トロン社内ハッカソンで、SO-101アームのデモ「きぶんのあるアーム」を作りました。'],
-    ['2026.04', '神戸大学大学院 システム情報学研究科に進学しました。'],
-    ['2026.03', 'トロン株式会社でインターンを始めました。'],
-    ['2025.07', '第6回「きぼう」ロボットプログラミング競技会の日本国内予選で3位になりました。'],
-  ],
-  research: [
-    {
-      title: '視覚言語モデルによる物体認識の不確かさを考慮した Vision-Language Navigation',
-      meta: '修士研究',
-      period: '2026 –',
-      summary:
-        '「ベッドに一番近い椅子」のような指示を受けたロボットが、初めて入る屋内で目的の物体を探し当てる問題を扱っています。視覚言語モデルによる物体認識には見落としや誤りがあるため、その不確かさを考慮して、どこを見に行くか、いつ答えを確定するかを決める方法を研究しています。',
-    },
-  ],
+  ui: { projects: 'プロジェクト', research: '研究', honors: '受賞', education: '学歴', skills: 'スキル', back: '← トップへ' },
   projects: [
     {
-      title: 'カメラだけで走るレーシングカートAI',
-      href: url.jsae,
-      meta: '自動運転AIチャレンジ2026（End to End AI部門の課題）・個人',
-      period: '2026.8 – 11',
-      summary: (
-        <>
-          グランツーリスモ7で、カメラ画像と車載センサだけでゲーム内のAIドライバーを上回った強化学習エージェント（
-          {ext(url.gt7, 'Lee, Seno, Tai ほか, IEEE RA-L 2025')}）を、AWSIM上のレーシングカート向けに作り直しました。入力は64×64のカメラ画像と車速・舵角だけです。
-        </>
-      ),
-      details: [
-        'AWSIMは実時間でしか動かないため、学習用に高速なシミュレータを自作しました。AWSIMのビルドからコースのメッシュと3D Gaussian Splattingの背景を取り出し、GPUで描き直しています。動画にカーソルを合わせると、AWSIMの画像と自作シミュレータの画像を見比べられます。',
-        'AWSIMの画像と描き直した画像の組、約7.8万組で画像エンコーダを調整し、壁への接触をなくしました。AWSIM上で、止まらずに単独で約45周を走りました。',
-        '一方で、複数台での走行は安全と言える水準に届かず、提出は見送りました。後続車が追突する原因は、自作シミュレータでの相手車の初期配置にあると突き止めています。',
-      ],
-      tags: tags.awsim,
-      links: [{ label: 'コードは非公開です。詳しくはお問い合わせください' }],
-      media: awsimMedia,
-    },
-    {
-      title: 'きぶんのあるアーム',
-      href: url.kibunRepo,
-      meta: 'トロン社内ハッカソン',
-      period: '2026.8',
-      summary:
-        '手をかざすと気づいてこちらを見上げ、寄ってきて頬ずりするSO-101アームです。その「親しみ」をプログラムには書かず、リーダーアームで私が演じてみせた動きを模倣学習させるだけで再現しようとしました。',
-      details: [
-        <>
-          Appleの研究 {ext(url.elegnt, 'ELEGNT（DIS 2025）')}
-          が手作業で設計した「機能だけの動き」と「感情を表す動き」の2条件を、学習した方策で再現する設計です。
-        </>,
-        'テレオペでのデータ収集、ACTとSmolVLAの学習、実機での推論までを一人で組みました。',
-      ],
-      tags: tags.kibun,
-      links: [{ label: 'GitHub', href: url.kibunRepo }],
-    },
-    {
-      title: 'イベントカメラを周辺視に使う',
-      meta: '授業のプロジェクト',
-      period: '2026.10 –',
-      summary:
-        '人の目が中心だけを細かく見て、周りでは動きだけを捉えているのにならい、「高解像度のRGBカメラで注視する領域」と「広角のイベントカメラによる周辺の監視」を組み合わせて、どこを見るかを選ぶ仕組みを試しています。シミュレーションでの検証中で、まだ成果と言える結果は出ていません。',
-      tags: tags.fovea,
-    },
-    {
-      title: 'GENIAC-PRIZE 2026 テーマ2',
-      href: url.geniac,
-      meta: '「フィジカルAIに向けた開発者育成（学生）のための公開型の基盤モデル開発」・チームメンバー',
-      period: '2026.11 –',
-      summary:
-        'オープンなモデルを使い、ロボットを動かすコードを生成させて、Robosuite・LIBERO・BEHAVIOR の操作タスクを解く課題にチームで取り組んでいます。',
-      details: [
-        '私は BEHAVIOR（Isaac Sim）を担当しました。1タスクあたりの配点は最も高いのに、チームの誰も動かせていなかった環境です。GPUサーバへの構築、リモート評価との接続、動作の制約の計測、動かない原因の特定までを行い、チームのベンチマークに組み込みました。自分のエージェントで2タスクを解いています。',
-      ],
-      tags: tags.geniac,
-    },
-    {
-      title: '第7回「きぼう」ロボットプログラミング競技会',
-      href: url.kiboRpc,
-      meta: 'JAXA・チームメンバー（姿勢制御）',
-      period: '2026.10 –',
-      summary:
-        '国際宇宙ステーションのロボット Astrobee をプログラムで動かす競技です。配布されたサンプルの制御にあったクォータニオンの扱いの誤りを見つけ、チーム共通の評価環境を作り、軌道追従の制御を実装しました。Webシミュレータの最難関設定（Very Hard）での得点は、82.7点から平均205.9点になりました。',
-      details: ['メンバー全員が制御を理解して手を入れられるよう、2人1組のメンター制と7週間の学習計画を作りました。'],
-      tags: tags.kibo,
-    },
-    {
-      title: 'UCSD ECE276A / ECE276B の自習',
-      meta: 'Sensing & Estimation / Planning & Learning in Robotics',
-      period: '2024',
-      summary: 'UCSDの公開講義の課題を自分で解きました。パーティクルフィルタ、Visual-Inertial Odometry、SLAM、経路計画、強化学習、MPCを扱っています。',
-      links: [
-        { label: 'ECE276A', href: 'https://github.com/morigakuto/ECE276A' },
-        { label: 'ECE276B', href: 'https://github.com/morigakuto/ECE276B' },
-      ],
-    },
-  ],
-  experience: [
-    {
-      title: 'トロン株式会社',
-      href: url.tron,
-      meta: 'インターン生',
+      slug: 'tron',
+      title: 'トロン株式会社でのインターン',
+      oneLine: 'ヒューマノイドの強化学習と、SO-ARMを使った模倣学習',
       period: '2026.3 –',
-      summary:
-        'Unitree G1 の強化学習（動画から取り出した全身の動きの追従、歩行。PPO、Isaac Lab、MuJoCoでのsim-to-sim）と、模倣学習（SO-ARMのテレオペによるデータ収集と実機での推論、ACT）を担当しています。',
-      tags: tags.intern,
+      context: ext(url.tron, 'トロン株式会社'),
+      tags: tags.tron,
+      thumb: { label: 'TRON' },
+      sections: [
+        {
+          heading: 'Unitree G1 の強化学習',
+          body: [
+            '動画から取り出した人の全身の動きを G1 に真似させる学習と、歩行の学習をしています。Isaac Lab で PPO を使って学習し、MuJoCo に移しても動きが崩れないかを確かめています（sim-to-sim）。',
+          ],
+        },
+        {
+          heading: 'SO-ARM を使った模倣学習',
+          body: ['リーダーアームでテレオペしてデータを集め、ACT で学習した方策を実機のアームで動かすところまでを担当しました。'],
+        },
+      ],
+    },
+    {
+      slug: 'awsim-racing',
+      title: 'カメラだけで走るレーシングカートAI',
+      oneLine: 'AWSIM上で、カメラ画像だけを見て単独約45周',
+      period: '2026.8 – 11',
+      context: <>{ext(url.jsae, '自動運転AIチャレンジ2026')}（End to End AI部門の課題）・個人</>,
+      tags: tags.awsim,
+      thumb: { video: awsimVideo.src, image: awsimVideo.poster, label: 'AWSIM' },
+      video: {
+        ...awsimVideo,
+        caption:
+          'AWSIM上の走行。右上は方策が実際に見ている64×64の画像です。カーソルを合わせると、AWSIMの画像（上）と自作シミュレータの画像（下）の比較に切り替わります。',
+      },
+      sections: [
+        {
+          heading: '概要',
+          body: [
+            <>
+              グランツーリスモ7で、カメラ画像と車載センサだけで走ってゲーム内のAIドライバーに勝った強化学習エージェントがあります（
+              {ext(url.gt7, 'Lee, Seno, Tai ほか, IEEE RA-L 2025')}
+              ）。これを、自動運転AIチャレンジのAWSIM上のレーシングカートで作り直しました。方策が見るのは、64×64のカメラ画像と車速・舵角だけです。
+            </>,
+          ],
+        },
+        {
+          heading: 'やったこと',
+          body: [
+            'AWSIMは実時間でしか動かず、強化学習に必要な量を回せません。そこで学習用のシミュレータを自分で作りました。AWSIMのビルドからコースの3Dモデルと背景の3D Gaussian Splattingを取り出し、GPUで描き直しています。',
+            '最初は単純な合成画像で学習しましたが、AWSIMでは1周もできませんでした（11回試して最長87.6 m）。AWSIMの見た目を再現する今の方式に変え、AWSIMと自作シミュレータの画像の組（約7.8万組）で画像の特徴抽出を合わせ込んだところ、壁に当たらなくなりました。',
+          ],
+        },
+        {
+          heading: '結果',
+          body: [
+            '1台で走らせると、AWSIM上で止まらずに約45周しました。',
+            '複数台で走らせると後ろから追突してしまい、安全と言える水準に届かなかったため、提出は見送りました。原因は、自作シミュレータでの相手車の置き方にあるところまで突き止めています。',
+          ],
+        },
+      ],
+      links: [{ label: 'コードは非公開です。面接などでお見せできます' }],
+    },
+    {
+      slug: 'kibo-rpc',
+      title: '「きぼう」ロボットプログラミング競技会',
+      oneLine: '第6回 日本国内予選3位。第7回にも参加中',
+      period: '2025 –',
+      context: <>JAXA・{ext(url.kiboRpc, '公式ページ')}</>,
+      tags: tags.kibo,
+      thumb: { label: 'Kibo-RPC' },
+      sections: [
+        {
+          heading: '概要',
+          body: ['国際宇宙ステーションの日本実験棟「きぼう」の中で、ロボット Astrobee を動かすプログラムを書いて競う大会です。'],
+        },
+        {
+          heading: '第6回（2025）',
+          body: [
+            <>
+              神戸大学のチーム「Hyperion」で参加し、画像認識を担当しました。日本国内予選で3位でした（
+              {ext(url.kibo6Prelim, 'JAXAの開催報告')}）。
+            </>,
+          ],
+        },
+        {
+          heading: '第7回（2026 –）',
+          body: [
+            '今回は姿勢制御の担当です。配布されたサンプルのクォータニオンの扱いに誤りがあったので、まずそれを直しました。そのうえで、チーム全員が同じ条件で試せる評価用の環境を用意し、軌道追従の制御を書き直しています。Webシミュレータの一番難しい設定で、82.7点だったスコアが平均205.9点まで上がりました。',
+            'メンバーの誰でも制御のコードを触れるように、2人1組で教え合う形で進めています。',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'geniac',
+      title: 'GENIAC-PRIZE 2026 テーマ2',
+      oneLine: 'ロボット操作のコードをモデルに書かせる課題に、チームで挑戦中',
+      period: '2026.11 –',
+      context: ext(url.geniac, 'NEDO'),
+      tags: tags.geniac,
+      thumb: { label: 'GENIAC' },
+      sections: [
+        {
+          heading: '概要',
+          body: [
+            'テーマ2は「フィジカルAIに向けた開発者育成（学生）のための公開型の基盤モデル開発」です。チームで、公開されているモデルにロボットを動かすコードを書かせ、Robosuite・LIBERO・BEHAVIOR の操作タスクを解いています。',
+          ],
+        },
+        {
+          heading: '担当',
+          body: [
+            'BEHAVIOR（Isaac Sim）の担当です。1タスクの配点が一番高いのに、チームの誰も動かせていませんでした。GPUサーバに環境を作り、チームの評価の仕組みにつなぎ、動かない原因を一つずつ潰して、チームのベンチマークで回せるようにしました。今のところ、自分のエージェントで2タスクが解けています。',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'event-camera',
+      title: 'イベントカメラを周辺視に使う',
+      oneLine: '人の目の中心視・周辺視をまねて、どこを見るかを選ぶ',
+      period: '2026.10 –',
+      context: '授業のプロジェクト',
+      tags: tags.fovea,
+      thumb: { label: 'Event camera' },
+      sections: [
+        {
+          heading: '概要',
+          body: [
+            '人の目は中心だけを細かく見て、周りでは主に動きを捉えています。これをまねて、高解像度のRGBカメラでどこを見るかを、広角のイベントカメラで捉えた周りの動きから選ぶ仕組みを試しています。今はシミュレーションで検証している段階で、成果と言える結果はまだ出ていません。',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'ece276',
+      title: 'UCSD ECE276A / B の自習',
+      oneLine: '状態推定・SLAM・経路計画・強化学習の課題を自力で解いた',
+      period: '2024',
+      context: 'UCSDの公開講義',
+      tags: tags.ece,
+      thumb: { label: 'ECE276' },
+      sections: [],
+      external: url.ece276a,
     },
   ],
+  research: {
+    title: '視覚言語モデルによる物体認識の不確かさを考慮した Vision-Language Navigation',
+    overview:
+      '「ベッドに一番近い椅子」のような指示を受けたロボットが、初めて入る屋内で目的の物体を探し当てる問題を扱っています。視覚言語モデルによる物体認識には見落としや誤りがあるので、その不確かさを考えに入れて、どこを見に行くか、いつ答えを決めるかを選ぶ方法を研究しています。',
+  },
   honors: [
-    [
-      '2025.07',
-      <>
-        第6回「きぼう」ロボットプログラミング競技会 日本国内予選 3位（神戸大学チーム「Hyperion」、画像認識を担当）・
-        {ext(url.kibo6Prelim, 'JAXAの開催報告')}
-      </>,
-    ],
+    ['2025.07', <>第6回「きぼう」ロボットプログラミング競技会 日本国内予選 3位（{ext(url.kibo6Prelim, 'JAXAの開催報告')}）</>],
   ],
   education: [
     ['2026.4 – 2028.3', '神戸大学大学院 システム情報学研究科 博士課程前期課程', 'CINAPS（2028年3月 修了予定）'],
@@ -221,146 +246,167 @@ export const ja: Content = {
 
 export const en: Content = {
   lang: 'en',
+  root: '/en',
   switchLabel: '日本語',
-  switchHref: '/',
   name: 'Gakuto Mori',
   bio: [
     <>
-      I am a first-year master’s student at {ext(url.labEn, 'CINAPS')}, Graduate School of System Informatics, Kobe
-      University. My research is on Vision-Language Navigation that accounts for the uncertainty of object recognition by
-      vision-language models.
-    </>,
-    <>
-      Outside research, I work on reinforcement and imitation learning for humanoids at {ext(url.tron, 'TRON K.K.')},
-      and take part in the Automotive AI Challenge, GENIAC-PRIZE and the Kibo Robot Programming Challenge.
+      First-year master’s student at {ext(url.labEn, 'CINAPS')}, Graduate School of System Informatics, Kobe
+      University, working on Vision-Language Navigation Accounting for the Uncertainty of Object Recognition by
+      Vision-Language Models. Intern at {ext(url.tron, 'TRON K.K.')}
     </>,
   ],
-  headings: {
-    news: 'News',
-    research: 'Research',
-    projects: 'Projects',
-    experience: 'Experience',
-    honors: 'Honors',
-    education: 'Education',
-    skills: 'Skills',
-  },
-  news: [
-    ['2026.11', 'Competing with a team in the required-task preliminary of GENIAC-PRIZE 2026, Theme 2.'],
-    ['2026.11', 'Wrapped up the vision-only racing kart agent for the Automotive AI Challenge 2026 (not submitted: multi-car racing did not reach a safe level).'],
-    ['2026.10', 'Competing in the 7th Kibo Robot Programming Challenge.'],
-    ['2026.08', 'Built “an arm with a mood” on an SO-101 at a TRON internal hackathon.'],
-    ['2026.04', 'Started my master’s at the Graduate School of System Informatics, Kobe University.'],
-    ['2026.03', 'Joined TRON K.K. as an intern.'],
-    ['2025.07', '3rd place in the Japan national preliminary of the 6th Kibo Robot Programming Challenge.'],
-  ],
-  research: [
-    {
-      title: 'Vision-Language Navigation Accounting for the Uncertainty of Object Recognition by Vision-Language Models',
-      meta: 'Master’s research',
-      period: '2026 –',
-      summary:
-        'A robot told “go to the chair closest to the bed” must find that object in a house it has never seen. Because object recognition by vision-language models misses and mistakes things, I study how to account for that uncertainty when choosing where to look next and when to commit to an answer.',
-    },
-  ],
+  ui: { projects: 'Projects', research: 'Research', honors: 'Honors', education: 'Education', skills: 'Skills', back: '← Back' },
   projects: [
     {
-      title: 'Vision-only racing kart agent',
-      href: url.jsae,
-      meta: 'Automotive AI Challenge 2026 (End to End AI task) · personal project',
-      period: '2026.8 – 11',
-      summary: (
-        <>
-          Rebuilt the champion-level vision-based racing agent from Gran Turismo 7 (
-          {ext(url.gt7, 'Lee, Seno, Tai et al., IEEE RA-L 2025')}) for a racing kart in AWSIM. The policy sees only a
-          64×64 camera image plus speed and steering.
-        </>
-      ),
-      details: [
-        'AWSIM runs only in real time, so I built a fast training simulator that re-renders, on the GPU, the track mesh and the 3D Gaussian Splatting backdrop extracted from the AWSIM build. Hover the video to compare the two.',
-        'Adapting the image encoder on ~78k AWSIM/re-rendered image pairs removed the last wall contacts: about 45 laps solo in AWSIM without stopping.',
-        'Multi-car racing did not reach a safe level, so I did not submit; I traced the rear-end collisions to opponent start placement in my simulator.',
-      ],
-      tags: tags.awsim,
-      links: [{ label: 'code private; details on request' }],
-      media: awsimMedia,
-    },
-    {
-      title: 'An arm with a mood',
-      href: url.kibunRepo,
-      meta: 'TRON internal hackathon',
-      period: '2026.8',
-      summary:
-        'An SO-101 arm that notices your hand, looks up at you, comes over and nuzzles it. The affection is not written in code; the arm only imitates movements I acted out on the leader arm.',
-      details: [
-        <>
-          Designed to reproduce, with learned policies, the functional and expressive conditions that Apple’s{' '}
-          {ext(url.elegnt, 'ELEGNT (DIS 2025)')} designed by hand.
-        </>,
-        'Built the whole pipeline alone: teleoperated data collection, ACT and SmolVLA training, and inference on the real arm.',
-      ],
-      tags: tags.kibun,
-      links: [{ label: 'GitHub', href: url.kibunRepo }],
-    },
-    {
-      title: 'An event camera as peripheral vision',
-      meta: 'Course project',
-      period: '2026.10 –',
-      summary:
-        'Following how human eyes see detail only at the centre and mostly motion around it, I am combining a high-resolution RGB fovea with a wide-angle event camera watching the periphery, and selecting where to look. Being tested in simulation; no conclusive results yet.',
-      tags: tags.fovea,
-    },
-    {
-      title: 'GENIAC-PRIZE 2026, Theme 2',
-      href: url.geniac,
-      meta: 'Open foundation-model development for training physical-AI developers (students) · team member',
-      period: '2026.11 –',
-      summary:
-        'With open models, our team generates robot code to solve manipulation tasks in Robosuite, LIBERO and BEHAVIOR.',
-      details: [
-        'I took on BEHAVIOR (Isaac Sim), the environment with the highest score per task that no one on the team could run: I set it up on a GPU server, connected it to remote evaluation, measured its limits and found what was blocking it, and it now runs in the team benchmark. My agent solved two of its tasks.',
-      ],
-      tags: tags.geniac,
-    },
-    {
-      title: '7th Kibo Robot Programming Challenge',
-      href: url.kiboRpc,
-      meta: 'JAXA · team member, attitude control',
-      period: '2026.10 –',
-      summary:
-        'Programming Astrobee, the free-flying robot on the ISS. I found a quaternion error in the sample controller, built a shared evaluation environment, and implemented trajectory tracking: from 82.7 to an average of 205.9 points on the hardest (Very Hard) web-simulator setting.',
-      details: ['Set up mentor pairs and a seven-week plan so every member can understand and modify the controller.'],
-      tags: tags.kibo,
-    },
-    {
-      title: 'UCSD ECE276A / ECE276B (self-study)',
-      meta: 'Sensing & Estimation / Planning & Learning in Robotics',
-      period: '2024',
-      summary: 'Solved the assignments of the UCSD courses on my own: particle filters, visual-inertial odometry, SLAM, motion planning, reinforcement learning and MPC.',
-      links: [
-        { label: 'ECE276A', href: 'https://github.com/morigakuto/ECE276A' },
-        { label: 'ECE276B', href: 'https://github.com/morigakuto/ECE276B' },
-      ],
-    },
-  ],
-  experience: [
-    {
-      title: 'TRON K.K.',
-      href: url.tron,
-      meta: 'Intern',
+      slug: 'tron',
+      title: 'Internship at TRON K.K.',
+      oneLine: 'Reinforcement learning for a humanoid, and imitation learning on SO-ARM',
       period: '2026.3 –',
-      summary:
-        'Reinforcement learning for the Unitree G1 (whole-body motion tracking from video and locomotion; PPO, Isaac Lab, MuJoCo sim-to-sim) and imitation learning (teleoperated SO-ARM data collection and on-robot inference; ACT).',
-      tags: tags.intern,
+      context: ext(url.tron, 'TRON K.K.'),
+      tags: tags.tron,
+      thumb: { label: 'TRON' },
+      sections: [
+        {
+          heading: 'Reinforcement learning for the Unitree G1',
+          body: [
+            'Training the G1 to follow human whole-body motion extracted from video, and to walk. Policies are trained with PPO in Isaac Lab and checked in MuJoCo to see that the motion holds up (sim-to-sim).',
+          ],
+        },
+        {
+          heading: 'Imitation learning with SO-ARM',
+          body: ['Collected data by teleoperating with the leader arm, trained ACT, and ran the policy on the real arm.'],
+        },
+      ],
+    },
+    {
+      slug: 'awsim-racing',
+      title: 'Vision-only racing kart agent',
+      oneLine: 'About 45 laps solo in AWSIM, from camera images alone',
+      period: '2026.8 – 11',
+      context: <>{ext(url.jsae, 'Automotive AI Challenge 2026')} (End to End AI task) · personal project</>,
+      tags: tags.awsim,
+      thumb: { video: awsimVideo.src, image: awsimVideo.poster, label: 'AWSIM' },
+      video: {
+        ...awsimVideo,
+        caption:
+          'Driving in AWSIM. Top right: the 64×64 image the policy actually sees. Hover to compare AWSIM images (top) with my simulator’s re-render (bottom).',
+      },
+      sections: [
+        {
+          heading: 'Overview',
+          body: [
+            <>
+              A reinforcement learning agent beat Gran Turismo 7’s built-in drivers using only camera images and onboard
+              sensors ({ext(url.gt7, 'Lee, Seno, Tai et al., IEEE RA-L 2025')}). I rebuilt it for the racing kart in
+              AWSIM. The policy sees only a 64×64 camera image plus speed and steering.
+            </>,
+          ],
+        },
+        {
+          heading: 'What I did',
+          body: [
+            'AWSIM only runs in real time, far too slow for reinforcement learning, so I wrote my own training simulator. It takes the track model and the 3D Gaussian Splatting backdrop out of the AWSIM build and re-renders them on the GPU.',
+            'Policies trained on simple synthetic images never finished a lap in AWSIM (best 87.6 m in 11 runs). After switching to the re-rendered images and aligning the image encoder on ~78k AWSIM/re-render pairs, the wall contacts stopped.',
+          ],
+        },
+        {
+          heading: 'Results',
+          body: [
+            'Alone on track, it drove about 45 laps in AWSIM without stopping.',
+            'With other cars it still rear-ends them, which is not safe, so I did not submit. I traced the cause to how opponents are placed in my simulator.',
+          ],
+        },
+      ],
+      links: [{ label: 'code private; happy to show it in an interview' }],
+    },
+    {
+      slug: 'kibo-rpc',
+      title: 'Kibo Robot Programming Challenge',
+      oneLine: '3rd in the Japan preliminary of the 6th edition; competing in the 7th',
+      period: '2025 –',
+      context: <>JAXA · {ext(url.kiboRpc, 'official page')}</>,
+      tags: tags.kibo,
+      thumb: { label: 'Kibo-RPC' },
+      sections: [
+        { heading: 'Overview', body: ['Teams program Astrobee, the free-flying robot inside the Japanese module “Kibo” on the ISS.'] },
+        {
+          heading: '6th edition (2025)',
+          body: [
+            <>
+              Kobe University team “Hyperion”; I handled image recognition. 3rd in the Japan national preliminary (
+              {ext(url.kibo6Prelim, 'JAXA report, Japanese')}).
+            </>,
+          ],
+        },
+        {
+          heading: '7th edition (2026 –)',
+          body: [
+            'This time I handle attitude control. The sample code handled quaternions wrongly, so I fixed that first, set up an evaluation environment the whole team can use under the same conditions, and rewrote the trajectory tracking. On the hardest web-simulator setting the score went from 82.7 to an average of 205.9.',
+            'We work in pairs so that anyone on the team can change the control code.',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'geniac',
+      title: 'GENIAC-PRIZE 2026, Theme 2',
+      oneLine: 'A team challenge: getting open models to write robot manipulation code',
+      period: '2026.11 –',
+      context: ext(url.geniac, 'NEDO'),
+      tags: tags.geniac,
+      thumb: { label: 'GENIAC' },
+      sections: [
+        {
+          heading: 'Overview',
+          body: [
+            'Theme 2 is open foundation-model development for training physical-AI developers (students). Our team has open models write code that controls robots in Robosuite, LIBERO and BEHAVIOR.',
+          ],
+        },
+        {
+          heading: 'My part',
+          body: [
+            'I own BEHAVIOR (Isaac Sim): it is worth the most per task, but no one on the team could run it. I set it up on a GPU server, connected it to the team’s evaluation, fixed what was blocking it one by one, and it now runs in the team benchmark. My agent solves two of its tasks so far.',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'event-camera',
+      title: 'An event camera as peripheral vision',
+      oneLine: 'Choosing where to look, the way human central and peripheral vision split the work',
+      period: '2026.10 –',
+      context: 'Course project',
+      tags: tags.fovea,
+      thumb: { label: 'Event camera' },
+      sections: [
+        {
+          heading: 'Overview',
+          body: [
+            'Human eyes see detail only at the centre and mostly motion around it. Following that, I am trying to choose where a high-resolution RGB camera looks from motion picked up by a wide-angle event camera. It is being tested in simulation and has no conclusive results yet.',
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'ece276',
+      title: 'UCSD ECE276A / B (self-study)',
+      oneLine: 'Solved the state estimation, SLAM, planning and RL assignments on my own',
+      period: '2024',
+      context: 'UCSD open course material',
+      tags: tags.ece,
+      thumb: { label: 'ECE276' },
+      sections: [],
+      external: url.ece276a,
     },
   ],
+  research: {
+    title: 'Vision-Language Navigation Accounting for the Uncertainty of Object Recognition by Vision-Language Models',
+    overview:
+      'A robot told “go to the chair closest to the bed” has to find that object in a house it has never seen. Object recognition by vision-language models misses and confuses things, so I study how to take that uncertainty into account when deciding where to look next and when to commit to an answer.',
+  },
   honors: [
-    [
-      '2025.07',
-      <>
-        3rd place, Japan national preliminary, 6th Kibo Robot Programming Challenge (Kobe University team “Hyperion”,
-        image recognition) · {ext(url.kibo6Prelim, 'JAXA report (Japanese)')}
-      </>,
-    ],
+    ['2025.07', <>3rd place, Japan national preliminary, 6th Kibo Robot Programming Challenge ({ext(url.kibo6Prelim, 'JAXA report, Japanese')})</>],
   ],
   education: [
     ['2026.4 – 2028.3', 'M.Eng., Graduate School of System Informatics, Kobe University', 'CINAPS (expected March 2028)'],
@@ -371,6 +417,7 @@ export const en: Content = {
     ['Robotics / sim', 'ROS / ROS 2, AWSIM, Isaac Lab / Isaac Sim, MuJoCo, habitat-sim, LeRobot'],
     ['Languages / tools', 'Python, TypeScript, C++ and Java (coursework), Docker, Git, Claude Code'],
   ],
-  footer:
-    'Graduating March 2028. Looking for internships and full-time positions in robot learning and autonomous driving.',
+  footer: 'Graduating March 2028. Looking for internships and full-time positions in robot learning and autonomous driving.',
 };
+
+export const byLang = { ja, en };
