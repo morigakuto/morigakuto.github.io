@@ -1,12 +1,6 @@
-import type { Metadata } from 'next';
-import Home from '../Home';
-import { en } from '../content';
+import Placeholder from '../Placeholder';
 
-export const metadata: Metadata = {
-  title: 'Gakuto Mori',
-  description: 'Gakuto Mori - M1 at Kobe University. Robot learning, autonomous driving and embodied AI.',
-};
-
+// Full page: <Home c={en} /> from '../Home' and '../content' (unpublished while the design is redone).
 export default function Page() {
-  return <Home c={en} />;
+  return <Placeholder />;
 }

@@ -1,6 +1,6 @@
-import Home from './Home';
-import { ja } from './content';
+import Placeholder from './Placeholder';
 
+// Full page: <Home c={ja} /> from './Home' and './content' (unpublished while the design is redone).
 export default function Page() {
-  return <Home c={ja} />;
+  return <Placeholder />;
 }

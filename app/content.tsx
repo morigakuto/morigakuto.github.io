@@ -49,11 +49,6 @@ const awsimMedia: Media = {
   hover: '/img/awsim_pairs.png',
   alt: 'Onboard camera of the learned policy driving in AWSIM',
 };
-const foveaMedia: Media = {
-  video: '/img/fovea.mp4',
-  poster: '/img/fovea.jpg',
-  alt: 'RGB camera (left) and simulated event camera (right) as a humanoid walks across a kitchen',
-};
 
 const tags = {
   setnav: ['habitat-sim', 'YOLO-World', 'Qwen-VL', 'PPP / PMBM'],
@@ -150,7 +145,6 @@ export const ja: Content = {
         'タスク対象が注視領域に入った割合は、イベント密度だけだと59%（ディストラクタに注視を奪われる）、タスクの事前知識を加えると98%。ただし、カメラ自体が動くとどちらも0%になり、自己運動の補償が未解決。',
       ],
       tags: tags.fovea,
-      media: foveaMedia,
     },
     {
       title: 'GENIAC-PRIZE 2026 テーマ2',
@@ -303,7 +297,6 @@ export const en: Content = {
         'The task object landed in the gaze region 59% of the time from event density alone (distractors steal the gaze) and 98% with task priors — but 0% for both once the camera itself moves; ego-motion compensation is still open.',
       ],
       tags: tags.fovea,
-      media: foveaMedia,
     },
     {
       title: 'GENIAC-PRIZE 2026, Theme 2',
