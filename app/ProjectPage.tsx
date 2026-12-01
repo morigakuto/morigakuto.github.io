@@ -22,7 +22,7 @@ export default function ProjectPage({ c, p }: { c: Content; p: Project }) {
 
       {p.video && (
         <figure className="mt-8">
-          <div className="group relative overflow-hidden rounded-lg ring-1 ring-black/5">
+          <div className={`group relative overflow-hidden rounded-lg ring-1 ring-black/5 ${p.video.portrait ? 'mx-auto max-w-xs' : ''}`}>
             <video src={p.video.src} poster={p.video.poster} autoPlay loop muted playsInline controls={!p.video.hover} className="block w-full" />
             {p.video.hover && (
               // eslint-disable-next-line @next/next/no-img-element

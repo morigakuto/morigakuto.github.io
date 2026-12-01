@@ -12,7 +12,7 @@ export type Project = {
   context: ReactNode; // event / organisation, shown under the title
   tags: string[];
   thumb?: { video?: string; image?: string; label: string };
-  video?: { src: string; poster?: string; hover?: string; caption: string };
+  video?: { src: string; poster?: string; hover?: string; portrait?: boolean; caption: string };
   sections: Section[];
   links?: { label: string; href?: string }[];
   external?: string; // card links straight here instead of a detail page
@@ -56,6 +56,8 @@ const url = {
 
 const awsimVideo = { src: '/img/awsim.mp4', poster: '/img/awsim.jpg', hover: '/img/awsim_pairs.png' };
 
+const danceVideo = { src: '/img/g1_dance.mp4', poster: '/img/g1_dance.jpg', portrait: true };
+
 const tags = {
   tron: ['Unitree G1', 'Isaac Lab', 'MuJoCo', 'PPO', 'SO-ARM', 'ACT', 'LeRobot'],
   awsim: ['PyTorch', 'SAC', 'AWSIM', 'ROS 2', '3D Gaussian Splatting'],
@@ -86,12 +88,13 @@ export const ja: Content = {
       period: '2026.3 –',
       context: ext(url.tron, 'トロン株式会社'),
       tags: tags.tron,
-      thumb: { label: 'TRON' },
+      thumb: { video: danceVideo.src, image: danceVideo.poster, label: 'TRON' },
+      video: { ...danceVideo, caption: '学習した方策で、Unitree G1 の実機がダンスを踊っている様子です。' },
       sections: [
         {
           heading: 'Unitree G1 の強化学習',
           body: [
-            '動画から取り出した人の全身の動きを G1 に真似させる学習と、歩行の学習をしています。Isaac Lab で PPO を使って学習し、MuJoCo に移しても動きが崩れないかを確かめています（sim-to-sim）。',
+            '動画から取り出した人の全身の動きを G1 に真似させる学習と、歩行の学習をしています。Isaac Lab で PPO を使って学習し、MuJoCo に移しても動きが崩れないかを確かめています（sim-to-sim）。ダンスは実機でも踊らせました。',
           ],
         },
         {
@@ -273,12 +276,13 @@ export const en: Content = {
       period: '2026.3 –',
       context: ext(url.tron, 'TRON K.K.'),
       tags: tags.tron,
-      thumb: { label: 'TRON' },
+      thumb: { video: danceVideo.src, image: danceVideo.poster, label: 'TRON' },
+      video: { ...danceVideo, caption: 'The real Unitree G1 dancing with the learned policy.' },
       sections: [
         {
           heading: 'Reinforcement learning for the Unitree G1',
           body: [
-            'Training the G1 to follow human whole-body motion extracted from video, and to walk. Policies are trained with PPO in Isaac Lab and checked in MuJoCo to see that the motion holds up (sim-to-sim).',
+            'Training the G1 to follow human whole-body motion extracted from video, and to walk. Policies are trained with PPO in Isaac Lab and checked in MuJoCo to see that the motion holds up (sim-to-sim). The dance also runs on the real robot.',
           ],
         },
         {

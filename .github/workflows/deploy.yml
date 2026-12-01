@@ -24,6 +24,8 @@ jobs:
       run: npm ci
       
     - name: Build
+      env:
+        SITE_PUBLISHED: '1'
       run: npm run build
       
     - name: Deploy to GitHub Pages
