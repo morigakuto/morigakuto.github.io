@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Content, Project } from './content';
 import { Footer, Tags } from './Home';
+import { Stats } from './figures';
 
 export default function ProjectPage({ c, p }: { c: Content; p: Project }) {
   const home = c.root ? `${c.root}/` : '/';
@@ -37,6 +38,8 @@ export default function ProjectPage({ c, p }: { c: Content; p: Project }) {
         </figure>
       )}
 
+      {p.stats && <Stats items={p.stats} />}
+
       {p.sections.map((s) => (
         <section key={s.heading} className="mt-10">
           <h2 className="text-lg font-semibold text-neutral-900">{s.heading}</h2>
@@ -45,6 +48,7 @@ export default function ProjectPage({ c, p }: { c: Content; p: Project }) {
               {b}
             </p>
           ))}
+          {s.extra}
         </section>
       ))}
 

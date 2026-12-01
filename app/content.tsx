@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
+import { Clips, CompareTable, Flow, Timeline, type Stat } from './figures';
 
 export type Lang = 'ja' | 'en';
 
-export type Section = { heading: string; body: ReactNode[] };
+export type Section = { heading: string; body: ReactNode[]; extra?: ReactNode };
 
 export type Project = {
   slug: string;
@@ -12,6 +13,7 @@ export type Project = {
   context: ReactNode; // event / organisation, shown under the title
   tags: string[];
   thumb?: { video?: string; image?: string; label: string };
+  stats?: Stat[];
   video?: { src: string; poster?: string; hover?: string; portrait?: boolean; caption: string };
   sections: Section[];
   links?: { label: string; href?: string }[];
@@ -116,6 +118,12 @@ export const ja: Content = {
         caption:
           'AWSIM上の走行。右上は方策が実際に見ている64×64の画像です。カーソルを合わせると、AWSIMの画像（上）と、私が作った独自の学習用シミュレータの画像（下）の比較に切り替わります。',
       },
+      stats: [
+        { value: '約45周', label: 'AWSIM上を1台で、止まらずに' },
+        { value: '9.1 m/s', label: 'そのときの平均速度' },
+        { value: '64×64', label: '方策が見るカメラ画像' },
+        { value: '20並列', label: '1枚のGPUで同時に走らせるレース' },
+      ],
       sections: [
         {
           heading: '概要',
@@ -128,12 +136,101 @@ export const ja: Content = {
           ],
         },
         {
-          heading: 'やったこと',
+          heading: '全体の流れ',
           body: [
-            '手元ではAWSIMを実時間でしか動かせず、強化学習に必要な量の試行を回せませんでした。そこで、学習用のシミュレータを自分で作りました。配布されているAWSIMのコースの3Dモデルと背景の3D Gaussian Splattingを手元で読み込み、GPUで描き直しています。1枚のGPUで20レースを並列に走らせて学習します。',
-            '最初は単純な合成画像で学習しましたが、AWSIMでは1周もできませんでした（11回試して最長87.6 m）。AWSIMの見た目を再現する今の方式に変え、AWSIMと独自シミュレータの画像の組（約7.8万組）で画像の特徴抽出を合わせ込んだところ、壁に当たらなくなりました。',
-            'それでも二つのシミュレータの間には差が残ります。そこで、学習中の舵にわざと偏りを加え、ずれた状態から立て直すことも学習させています。',
+            '手元ではAWSIMを実時間でしか動かせず、強化学習に必要な量の試行を回せませんでした。そこで学習用のシミュレータを自分で作り、学習した方策を公式のAWSIMで走らせて確かめています。',
           ],
+          extra: (
+            <Flow
+              steps={[
+                { title: 'AWSIMの配布データ', lines: ['コースの3Dモデル 約11.7万面', '背景の3D Gaussian Splatting 約145万点'] },
+                { title: '独自シミュレータ', lines: ['GPUで一人称の画像を描き直す', '20レースを並列に走らせる'], accent: true },
+                { title: 'QR-SACで学習', lines: ['方策は画像と車速・舵角だけを見る', '価値の推定にはコース形状と相手車も使う'] },
+                { title: 'AWSIMで確認', lines: ['ROS 2上で方策を動かす', '走行距離と停止を記録する'], accent: true },
+              ]}
+              feedback="AWSIMで見つかった差をシミュレータへ戻す：カメラの画角、舵の遅れ、旋回の応答、壁の当たり判定、路面と壁の明るさ"
+            />
+          ),
+        },
+        {
+          heading: '論文との対応',
+          body: ['論文の設計はできるだけそのまま使い、AWSIMに合わせて変えたところと、自分で足したところを分けています。'],
+          extra: (
+            <CompareTable
+              head={['項目', 'GT7の論文', 'このプロジェクト']}
+              kinds={{ paper: '論文どおり', adapt: 'AWSIMに適応', own: '独自に追加', todo: '未実施' }}
+              rows={[
+                { item: 'ネットワーク', paper: 'CNN、GRU、2048×4層のMLP', mine: '同じ構成と大きさ', kind: 'paper' },
+                { item: '学習則', paper: 'QR-SAC。価値の推定だけがコース形状と相手車を見る', mine: '同じ', kind: 'paper' },
+                { item: '方策の入力', paper: '64×64の画像と車両の状態', mine: '画像は同じ。車両の状態は車輪速と舵角から作る', kind: 'adapt' },
+                { item: '出力', paper: '10 Hzで舵の増減とアクセル・ブレーキ', mine: '同じ。AWSIMの20 Hzの指令へ補間する', kind: 'adapt' },
+                { item: '学習環境', paper: 'GT7そのもの', mine: 'AWSIMの見た目を描き直す独自シミュレータ', kind: 'own' },
+                { item: 'シミュレータ間の差', paper: '—', mine: '舵の偏りを加えた学習、画像の特徴抽出の合わせ込み', kind: 'own' },
+                { item: '学習の規模', paper: '20並列×2万epoch×3 seed', mine: '論文の規模での学習はまだしていない', kind: 'todo' },
+              ]}
+            />
+          ),
+        },
+        {
+          heading: '試行の経緯',
+          body: ['AWSIMで走らせるたびに止まった原因を探し、一つずつ直しました。主な節目です。'],
+          extra: (
+            <Timeline
+              items={[
+                {
+                  stage: '単純な合成画像で学習',
+                  result: '最長 87.6 m',
+                  text: 'AWSIMで11回走らせて、1周もできませんでした。画角や明るさの差を一つずつ直しても届きませんでした。',
+                },
+                {
+                  stage: 'AWSIMの見た目を描き直す',
+                  result: '初めて1周',
+                  text: 'コースの3Dモデルと背景を描き直し、壁の当たり判定をカートの外形に合わせました。ただ、1周できたのは8回中3回でした。',
+                },
+                {
+                  stage: '入力の外れ値を除く',
+                  result: '15周×2回',
+                  text: 'AWSIMが報告する車の角速度に、1周に1回ほど ±1255 rad/s の外れ値が出て、方策が止まっていました。除いたあとは2回とも15周止まらずに走りました。',
+                },
+                {
+                  stage: '舵にわざと偏りを加えて学習',
+                  result: '計 約45周',
+                  text: 'ずれた状態から立て直すことを覚えさせ、残ったシミュレータ間の差を吸収しました。3時点のcheckpointで、計約45周止まりませんでした。',
+                },
+                {
+                  stage: '相手車と一緒に走る',
+                  result: 'NO-GO',
+                  text: 'AWSIMと独自シミュレータの画像78,210組で画像の特徴抽出を合わせ込むと、壁には当たらなくなりました。ただ、前の車に追突するため、提出は見送りました。',
+                  ng: true,
+                },
+              ]}
+            />
+          ),
+        },
+        {
+          heading: '独自シミュレータでの走行',
+          body: [
+            '学習に使っている独自シミュレータの中で、学習した方策を走らせた映像です。AWSIMの映像ではありません。左がカメラ画像、右上が方策に入る64×64の画像、右下が上から見た図です。',
+          ],
+          extra: (
+            <Clips
+              items={[
+                {
+                  src: '/img/awsim_sim_solo.mp4',
+                  poster: '/img/awsim_sim_solo.jpg',
+                  title: '単独走行。',
+                  caption: 'AWSIMで止まらずに走ったのと同じ方策です。2周を約79秒で、壁に当たらずに走っています。',
+                },
+                {
+                  src: '/img/awsim_sim_multi.mp4',
+                  poster: '/img/awsim_sim_multi.jpg',
+                  title: '相手3台との走行。',
+                  caption:
+                    '相手も同じ方策が運転しています。3番手から発進し、全員を抜いて1周しました。ただ、この条件で走らせた14回のうち完走は3回で、AWSIMでの複数台走行はまだ追突が残っています。',
+                },
+              ]}
+            />
+          ),
         },
         {
           heading: 'シミュレータについて',
@@ -143,10 +240,10 @@ export const ja: Content = {
           ],
         },
         {
-          heading: '結果',
+          heading: '結果と課題',
           body: [
-            '1台で走らせると、AWSIM上で止まらずに約45周しました。',
-            '複数台で走らせると後ろから追突してしまい、安全と言える水準に届かなかったため、提出は見送りました。原因は、独自シミュレータでの相手車の置き方にあるところまで突き止めています。',
+            '1台で走らせると、AWSIM上で止まらずに約45周しました。周回数は走行距離から数えています。',
+            '複数台では前の車に追突してしまい、安全と言える水準に届かなかったため、提出は見送りました。原因は、独自シミュレータでの相手車の置き方にあるところまで突き止めています。',
           ],
         },
       ],
@@ -304,6 +401,12 @@ export const en: Content = {
         caption:
           'Driving in AWSIM. Top right: the 64×64 image the policy actually sees. Hover to compare AWSIM images (top) with the re-render from my own independent training simulator (bottom).',
       },
+      stats: [
+        { value: '~45 laps', label: 'alone in AWSIM, without stopping' },
+        { value: '9.1 m/s', label: 'average speed over those laps' },
+        { value: '64×64', label: 'camera image the policy sees' },
+        { value: '20 races', label: 'run in parallel on one GPU' },
+      ],
       sections: [
         {
           heading: 'Overview',
@@ -316,12 +419,101 @@ export const en: Content = {
           ],
         },
         {
-          heading: 'What I did',
+          heading: 'Pipeline',
           body: [
-            'On my machine AWSIM could only be run in real time, which was too slow for the number of trials reinforcement learning needs, so I wrote my own training simulator. It loads the track model and the 3D Gaussian Splatting backdrop of the distributed AWSIM course locally and re-renders them on the GPU. Training runs 20 races in parallel on one GPU.',
-            'Policies trained on simple synthetic images never finished a lap in AWSIM (best 87.6 m in 11 runs). After switching to the re-rendered images and aligning the image encoder on ~78k AWSIM/re-render pairs, the wall contacts stopped.',
-            'A gap between the two simulators still remains, so during training I add a deliberate bias to the steering and have the policy learn to recover from it.',
+            'On my machine AWSIM only runs in real time, which is far too slow for the number of trials reinforcement learning needs. So I wrote my own training simulator, and check every trained policy by driving it in the official AWSIM.',
           ],
+          extra: (
+            <Flow
+              steps={[
+                { title: 'AWSIM assets', lines: ['track mesh, ~117k faces', '3D Gaussian Splatting backdrop, ~1.45M splats'] },
+                { title: 'My simulator', lines: ['re-renders first-person images on the GPU', 'runs 20 races in parallel'], accent: true },
+                { title: 'QR-SAC training', lines: ['policy sees image, speed and steering only', 'critic also sees track shape and opponents'] },
+                { title: 'Check in AWSIM', lines: ['policy runs on ROS 2', 'distance and stops are logged'], accent: true },
+              ]}
+              feedback="Gaps found in AWSIM go back into the simulator: camera field of view, steering delay, turning response, wall collision shape, road and wall brightness."
+            />
+          ),
+        },
+        {
+          heading: 'Paper vs. this project',
+          body: ['I kept the paper’s design wherever I could, and separate what had to change for AWSIM from what I added myself.'],
+          extra: (
+            <CompareTable
+              head={['Item', 'GT7 paper', 'This project']}
+              kinds={{ paper: 'as in paper', adapt: 'adapted to AWSIM', own: 'my addition', todo: 'not yet' }}
+              rows={[
+                { item: 'Network', paper: 'CNN, GRU, 4×2048 MLP', mine: 'same layout and size', kind: 'paper' },
+                { item: 'Algorithm', paper: 'QR-SAC; only the critic sees track shape and opponents', mine: 'same', kind: 'paper' },
+                { item: 'Policy input', paper: '64×64 image and vehicle state', mine: 'same image; vehicle state built from wheel speed and steering', kind: 'adapt' },
+                { item: 'Output', paper: 'steering change and throttle/brake at 10 Hz', mine: 'same, interpolated to AWSIM’s 20 Hz commands', kind: 'adapt' },
+                { item: 'Training env.', paper: 'GT7 itself', mine: 'my simulator that re-renders AWSIM’s look', kind: 'own' },
+                { item: 'Sim-to-sim gap', paper: '—', mine: 'steering-bias training, image encoder alignment', kind: 'own' },
+                { item: 'Scale', paper: '20 workers × 20k epochs × 3 seeds', mine: 'not trained at paper scale yet', kind: 'todo' },
+              ]}
+            />
+          ),
+        },
+        {
+          heading: 'How it got there',
+          body: ['After every AWSIM run I looked for why the kart stopped and fixed one cause at a time. The main steps:'],
+          extra: (
+            <Timeline
+              items={[
+                {
+                  stage: 'Simple synthetic images',
+                  result: 'best 87.6 m',
+                  text: 'In 11 AWSIM runs it never finished a lap, even after fixing gaps in field of view and brightness one by one.',
+                },
+                {
+                  stage: 'Re-render AWSIM’s look',
+                  result: 'first full lap',
+                  text: 'Re-rendered the track model and backdrop, and matched wall collisions to the kart’s outline. Still only 3 of 8 runs finished a lap.',
+                },
+                {
+                  stage: 'Filter input outliers',
+                  result: '15 laps × 2',
+                  text: 'AWSIM’s reported yaw rate spiked to ±1255 rad/s about once a lap and stopped the policy. With the spikes filtered, both runs did 15 laps without stopping.',
+                },
+                {
+                  stage: 'Train with steering bias',
+                  result: '~45 laps total',
+                  text: 'Adding a deliberate steering bias taught the policy to recover from drift and absorbed the remaining sim-to-sim gap. Three checkpoints drove about 45 laps in total without stopping.',
+                },
+                {
+                  stage: 'Race with other cars',
+                  result: 'NO-GO',
+                  text: 'Aligning the image encoder on 78,210 AWSIM/re-render image pairs removed the wall contacts, but the kart still rear-ends the car ahead, so I did not submit.',
+                  ng: true,
+                },
+              ]}
+            />
+          ),
+        },
+        {
+          heading: 'Runs in my simulator',
+          body: [
+            'Trained policies driving inside my own training simulator. These are not AWSIM footage. Left: the camera image. Top right: the 64×64 image the policy sees. Bottom right: a top-down view.',
+          ],
+          extra: (
+            <Clips
+              items={[
+                {
+                  src: '/img/awsim_sim_solo.mp4',
+                  poster: '/img/awsim_sim_solo.jpg',
+                  title: 'Solo.',
+                  caption: 'The same policy that ran in AWSIM without stopping. Two laps in about 79 s with no wall contact.',
+                },
+                {
+                  src: '/img/awsim_sim_multi.mp4',
+                  poster: '/img/awsim_sim_multi.jpg',
+                  title: 'With three opponents.',
+                  caption:
+                    'The opponents are driven by the same policy. Starting third on the grid, it passes everyone and completes the lap. Only 3 of 14 runs in this setting finished, though, and in AWSIM it still rear-ends other cars.',
+                },
+              ]}
+            />
+          ),
         },
         {
           heading: 'About the simulator',
@@ -331,10 +523,10 @@ export const en: Content = {
           ],
         },
         {
-          heading: 'Results',
+          heading: 'Results and open issues',
           body: [
-            'Alone on track, it drove about 45 laps in AWSIM without stopping.',
-            'With other cars it still rear-ends them, which is not safe, so I did not submit. I traced the cause to how opponents are placed in my simulator.',
+            'Alone on track, it drove about 45 laps in AWSIM without stopping. Laps are counted from distance driven.',
+            'With other cars it still rear-ends the car ahead, which is not safe, so I did not submit. I traced the cause to how opponents are placed in my simulator.',
           ],
         },
       ],
