@@ -104,14 +104,14 @@ export const ja: Content = {
       slug: 'awsim-racing',
       title: 'カメラだけで走るレーシングカートAI',
       oneLine: 'AWSIM上で、カメラ画像だけを見て単独約45周',
-      period: '2026.8 – 11',
+      period: '2026.8 –',
       context: <>{ext(url.jsae, '自動運転AIチャレンジ2026')}（End to End AI部門の課題）・個人</>,
       tags: tags.awsim,
       thumb: { video: awsimVideo.src, image: awsimVideo.poster, label: 'AWSIM' },
       video: {
         ...awsimVideo,
         caption:
-          'AWSIM上の走行。右上は方策が実際に見ている64×64の画像です。カーソルを合わせると、AWSIMの画像（上）と自作シミュレータの画像（下）の比較に切り替わります。',
+          'AWSIM上の走行。右上は方策が実際に見ている64×64の画像です。カーソルを合わせると、AWSIMの画像（上）と、私が作った独自の学習用シミュレータの画像（下）の比較に切り替わります。',
       },
       sections: [
         {
@@ -127,19 +127,27 @@ export const ja: Content = {
         {
           heading: 'やったこと',
           body: [
-            'AWSIMは実時間でしか動かず、強化学習に必要な量を回せません。そこで学習用のシミュレータを自分で作りました。AWSIMのビルドからコースの3Dモデルと背景の3D Gaussian Splattingを取り出し、GPUで描き直しています。',
-            '最初は単純な合成画像で学習しましたが、AWSIMでは1周もできませんでした（11回試して最長87.6 m）。AWSIMの見た目を再現する今の方式に変え、AWSIMと自作シミュレータの画像の組（約7.8万組）で画像の特徴抽出を合わせ込んだところ、壁に当たらなくなりました。',
+            '手元ではAWSIMを実時間でしか動かせず、強化学習に必要な量の試行を回せませんでした。そこで、学習用のシミュレータを自分で作りました。配布されているAWSIMのコースの3Dモデルと背景の3D Gaussian Splattingを手元で読み込み、GPUで描き直しています。1枚のGPUで20レースを並列に走らせて学習します。',
+            '最初は単純な合成画像で学習しましたが、AWSIMでは1周もできませんでした（11回試して最長87.6 m）。AWSIMの見た目を再現する今の方式に変え、AWSIMと独自シミュレータの画像の組（約7.8万組）で画像の特徴抽出を合わせ込んだところ、壁に当たらなくなりました。',
+            'それでも二つのシミュレータの間には差が残ります。そこで、学習中の舵にわざと偏りを加え、ずれた状態から立て直すことも学習させています。',
+          ],
+        },
+        {
+          heading: 'シミュレータについて',
+          body: [
+            'この学習用シミュレータは私が個人で作った独自のもので、自動運転AIチャレンジの公式シミュレータであるAWSIMとは別物です。大会運営が提供・サポートしているものではありません。見た目や車両の挙動にはAWSIMとの差が残っています。このページの周回数は、学習した方策を公式のAWSIM上で走らせて確かめたものです。',
+            '配布されているデータをこのように使うことは運営が推奨しているものではないため、手元での学習・研究の範囲にとどめています。運営の方針に従い、シミュレータのコードと、データを読み込むためのスクリプトは公開していません。',
           ],
         },
         {
           heading: '結果',
           body: [
             '1台で走らせると、AWSIM上で止まらずに約45周しました。',
-            '複数台で走らせると後ろから追突してしまい、安全と言える水準に届かなかったため、提出は見送りました。原因は、自作シミュレータでの相手車の置き方にあるところまで突き止めています。',
+            '複数台で走らせると後ろから追突してしまい、安全と言える水準に届かなかったため、提出は見送りました。原因は、独自シミュレータでの相手車の置き方にあるところまで突き止めています。',
           ],
         },
       ],
-      links: [{ label: 'コードは非公開です。面接などでお見せできます' }],
+      links: [{ label: 'コードは非公開です' }],
     },
     {
       slug: 'kibo-rpc',
@@ -283,14 +291,14 @@ export const en: Content = {
       slug: 'awsim-racing',
       title: 'Vision-only racing kart agent',
       oneLine: 'About 45 laps solo in AWSIM, from camera images alone',
-      period: '2026.8 – 11',
+      period: '2026.8 –',
       context: <>{ext(url.jsae, 'Automotive AI Challenge 2026')} (End to End AI task) · personal project</>,
       tags: tags.awsim,
       thumb: { video: awsimVideo.src, image: awsimVideo.poster, label: 'AWSIM' },
       video: {
         ...awsimVideo,
         caption:
-          'Driving in AWSIM. Top right: the 64×64 image the policy actually sees. Hover to compare AWSIM images (top) with my simulator’s re-render (bottom).',
+          'Driving in AWSIM. Top right: the 64×64 image the policy actually sees. Hover to compare AWSIM images (top) with the re-render from my own independent training simulator (bottom).',
       },
       sections: [
         {
@@ -306,8 +314,16 @@ export const en: Content = {
         {
           heading: 'What I did',
           body: [
-            'AWSIM only runs in real time, far too slow for reinforcement learning, so I wrote my own training simulator. It takes the track model and the 3D Gaussian Splatting backdrop out of the AWSIM build and re-renders them on the GPU.',
+            'On my machine AWSIM could only be run in real time, which was too slow for the number of trials reinforcement learning needs, so I wrote my own training simulator. It loads the track model and the 3D Gaussian Splatting backdrop of the distributed AWSIM course locally and re-renders them on the GPU. Training runs 20 races in parallel on one GPU.',
             'Policies trained on simple synthetic images never finished a lap in AWSIM (best 87.6 m in 11 runs). After switching to the re-rendered images and aligning the image encoder on ~78k AWSIM/re-render pairs, the wall contacts stopped.',
+            'A gap between the two simulators still remains, so during training I add a deliberate bias to the steering and have the policy learn to recover from it.',
+          ],
+        },
+        {
+          heading: 'About the simulator',
+          body: [
+            'The training simulator is my own independent work and is separate from AWSIM, the official simulator of the Automotive AI Challenge. It is not provided or supported by the organizers, and its rendering and vehicle behaviour still differ from AWSIM. The lap counts on this page were measured by running the trained policy in the official AWSIM.',
+            'Using the distributed data this way is not something the organizers recommend, so I keep it to local learning and research. Following the organizers’ guidance, the simulator code and the scripts that load the data are not published.',
           ],
         },
         {
@@ -318,7 +334,7 @@ export const en: Content = {
           ],
         },
       ],
-      links: [{ label: 'code private; happy to show it in an interview' }],
+      links: [{ label: 'code is private' }],
     },
     {
       slug: 'kibo-rpc',
